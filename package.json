@@ -1,0 +1,35 @@
+{
+  "name": "subscription-organizer",
+  "version": "1.0.0",
+  "description": "매달 나가는 구독료와 결제 내역을 한곳에 모아 보는 사이트",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test \"lib/*.test.ts\""
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

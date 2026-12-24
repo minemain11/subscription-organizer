@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* 색은 여기서만 정한다. light-dark(밝은 화면 색, 어두운 화면 색) */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #17181b); /* 바탕 */
+  --ink: light-dark(#17181c, #f1f1f3); /* 글자 */
+  --soft: light-dark(#646871, #a4a8b2); /* 보조 글자 */
+  --line: light-dark(#e2e3e7, #34373e); /* 칸을 나누는 얇은 선 */
+  --wash: light-dark(#f3f3f5, #23252a); /* 옅은 배경 */
+  --outline: light-dark(#17181c, #757a86); /* 정리함 테두리 */
+  --link: light-dark(#1d5fc2, #8fb8f6); /* 누를 수 있는 글자 */
+  --marker: light-dark(#ffe45c, #5c4e0e); /* 형광펜: 해지 후보 */
+  --marker-ink: light-dark(#2b2500, #ffefa6);
+  --marker-bar: light-dark(#f4c514, #dcb116);
+  --stop: light-dark(#a3201a, #ffb9b1); /* 해지, 오류 */
+  --stop-wash: light-dark(#fde7e5, #4b211e);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --color-outline: var(--outline);
+  --color-link: var(--link);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+  --color-stop: var(--stop);
+  --color-stop-wash: var(--stop-wash);
+  --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    word-break: keep-all; /* 한글 낱말 중간에서 줄이 바뀌지 않게 */
+    overflow-wrap: anywhere;
+  }
+  button,
+  select,
+  label,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+}
+
+/* 여러 화면에서 같이 쓰는 모양 */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 font-medium disabled:opacity-50;
+  }
+  .btn-main {
+    @apply bg-ink text-paper hover:opacity-85;
+  }
+  .btn-line {
+    @apply border border-line hover:bg-wash;
+  }
+  .btn-stop {
+    @apply bg-stop-wash text-stop hover:opacity-80;
+  }
+  .link {
+    @apply text-link underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-line bg-paper px-3 text-base;
+  }
+
+  /* 정리함의 칸 하나. 칸과 칸 사이는 얇은 선으로 나눈다. */
+  .section {
+    @apply border-t border-line px-5 py-7 first:border-t-0 sm:px-8;
+  }
+
+  /* 화면 전체의 오류 안내. 아래로 내려가 있어도 보이게 위에 붙어 있는다. */
+  .page-error {
+    @apply sticky top-0 z-30 rounded-t-2xl bg-paper px-5 py-4 sm:px-8;
+  }
+
+  /* 해지 후보로 표시하면 이름 위에 형광펜이 그어진다. */
+  .marker {
+    background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 85% / 0
+      62%;
+    transition: background-size 0.35s ease-out;
+  }
+  .marker[data-on="true"] {
+    background-size: 100% 62%;
+  }
+
+  /* 구독 한 줄. 좁은 화면에서는 두 줄, 넓은 화면에서는 한 줄 */
+  .sub-row {
+    display: grid;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    grid-template:
+      "day name amount"
+      "day meta mark" / 3.5rem minmax(0, 1fr) auto;
+  }
+  @media (width >= 48rem) {
+    .sub-row {
+      column-gap: 1.5rem;
+      row-gap: 0;
+      grid-template:
+        "day name date amount mark"
+        "day meta date amount mark" / 3.5rem minmax(0, 1fr) 7rem 7rem auto;
+    }
+  }
+
+  /* 결제 내역 표. 좁은 화면에서는 한 줄을 두세 줄로 접는다. */
+  .pay-table {
+    @apply w-full text-left;
+  }
+  .pay-table th,
+  .pay-table td {
+    @apply px-4 py-3;
+  }
+  .pay-table tr + tr,
+  .pay-table tbody + tbody,
+  .pay-table thead + tbody {
+    border-top: 1px solid var(--line);
+  }
+  /* 글자는 작아도 손가락으로 누르기 쉽게, 누를 수 있는 자리를 위아래로 넓힌다. */
+  .pay-table .link {
+    @apply -my-2.5 inline-block py-2.5;
+  }
+  @media (width < 40rem) {
+    .pay-table thead {
+      display: none;
+    }
+    .pay-table thead + tbody {
+      border-top: 0;
+    }
+    .pay-table thead + tbody th {
+      border-radius: 0.7rem 0.7rem 0 0;
+    }
+    .pay-table .pay-row {
+      display: grid;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      grid-template:
+        "name name name"
+        "date date amount"
+        "state action action" / auto minmax(0, 1fr) auto;
+    }
+    .pay-table .pay-row td {
+      padding: 0;
+    }
+    .pay-table .pay-row td:last-child {
+      justify-self: end;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
